@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>MultiHub — Roblox Market (Full Games List)</title>
+    <style>
+        :root { --fp-blue: #3c5a99; --fp-bg: #ebedf0; --fp-gold: #ffb800; --fp-border: #dae2ea; --text: #333; --tg-blue: #0088cc; }
+        body { background-color: var(--fp-bg); color: var(--text); font-family: Arial, sans-serif; margin: 0; display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+        
+        header { background: var(--fp-blue); color: white; padding: 12px 0; box-shadow: 0 2px 4px rgba(0,0,0,0.1); flex-shrink: 0; }
+        .header-content { max-width: 1400px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; padding: 0 20px; }
+        .logo { font-size: 22px; font-weight: bold; cursor: pointer; }
+        .nav-links { display: flex; align-items: center; gap: 20px; }
+        .nav-links a { color: white; text-decoration: none; font-size: 14px; cursor: pointer; }
+
+        .wrapper { display: flex; max-width: 1400px; margin: 20px auto; gap: 20px; flex: 1; width: 100%; overflow: hidden; padding-bottom: 20px; box-sizing: border-box; }
+
+        /* Сайдбар */
+        aside { width: 320px; background: white; border: 1px solid var(--fp-border); border-radius: 4px; display: flex; flex-direction: column; flex-shrink: 0; }
+        .aside-header { padding: 15px; font-weight: bold; background: #f8f9fa; border-bottom: 1px solid var(--fp-border); }
+        .menu-scroll { overflow-y: auto; flex: 1; }
+        .aside-menu { list-style: none; padding: 0; margin: 0; }
+        .aside-menu li { padding: 10px 15px; border-bottom: 1px solid #f0f0f0; font-size: 13px; display: flex; justify-content: space-between; cursor: pointer; }
+        .aside-menu li:hover { background: #fffcf0; }
+        .aside-menu li.active { background: #f0f4f8; border-left: 3px solid var(--fp-blue); font-weight: bold; }
+
+        /* Таблица */
+        main { flex: 1; background: white; border: 1px solid var(--fp-border); border-radius: 4px; overflow-y: auto; }
+        .lot-table { width: 100%; border-collapse: collapse; }
+        .lot-table th { background: #f8f9fa; text-align: left; padding: 12px 20px; font-size: 11px; color: #888; border-bottom: 1px solid var(--fp-border); position: sticky; top: 0; z-index: 10; }
+        .lot-table td { padding: 15px 20px; border-bottom: 1px solid #f0f0f0; font-size: 14px; }
+        
+        /* Стили для продавца */
+        .seller-link { color: var(--fp-blue); text-decoration: none; display: flex; align-items: center; gap: 5px; cursor: pointer; }
+        .seller-link:hover { text-decoration: underline; }
+
+        .btn-delete { color: #ff4d4d; border: none; background: none; cursor: pointer; font-size: 16px; opacity: 0.6; transition: 0.2s; }
+        .btn-delete:hover { opacity: 1; transform: scale(1.1); }
+
+        /* Окно Оплаты и Чата */
+        .chat-box { height: 180px; overflow-y: auto; background: #f9f9f9; border: 1px solid #eee; padding: 10px; margin: 10px 0; display: flex; flex-direction: column; gap: 5px; }
+        .msg { padding: 8px; border-radius: 5px; font-size: 12px; max-width: 85%; }
+        .msg.me { background: var(--fp-blue); color: white; align-self: flex-end; }
+        .msg.him { background: #e4e6eb; color: #333; align-self: flex-start; }
+
+        /* Кнопка ТГ */
+        .btn-tg { background: var(--tg-blue); color: white; border: none; padding: 10px; width: 100%; font-weight: bold; cursor: pointer; border-radius: 4px; display: flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; margin-top: 5px; font-size: 13px; }
+
+        /* Модалки */
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 2000; align-items: center; justify-content: center; }
+        .modal-box { background: white; border-radius: 8px; width: 380px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
+        .auth-tabs { display: flex; background: #f8f9fa; border-bottom: 1px solid #eee; }
+        .auth-tab { flex: 1; padding: 15px; cursor: pointer; font-weight: bold; color: #888; text-align: center; }
+        .auth-tab.active { background: white; color: var(--fp-blue); border-bottom: 2px solid var(--fp-blue); }
+        .auth-body { padding: 25px; }
+        
+        .fp-input { width: 100%; padding: 12px; margin: 8px 0; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box; }
+        .btn-gold { background: var(--fp-gold); border: none; padding: 14px; width: 100%; font-weight: bold; cursor: pointer; border-radius: 4px; margin-top: 10px; }
+
+        #gmail-notif { position: fixed; bottom: 20px; right: -400px; width: 320px; background: white; border-left: 6px solid #ea4335; box-shadow: 0 5px 20px rgba(0,0,0,0.3); padding: 15px; display: flex; align-items: center; gap: 15px; transition: 0.5s; z-index: 3000; border-radius: 4px; }
+        #gmail-notif.active { right: 20px; }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="header-content">
+        <div class="logo" onclick="location.reload()">MultiHub</div>
+        <div class="nav-links">
+            <a onclick="switchView('m')">Купить</a>
+            <a onclick="switchView('s')">Продать</a>
+            <span id="user-info" style="color: var(--fp-gold); font-weight: bold; font-size: 14px;"></span>
+            <a id="btn-auth" onclick="openAuthModal()">Войти / Регистрация</a>
+            <a id="btn-logout" onclick="logout()" style="display:none;">Выход</a>
+        </div>
+    </div>
+</header>
+
+<div class="wrapper">
+    <aside>
+        <div class="aside-header">Разделы Roblox</div>
+        <div class="menu-scroll"><ul class="aside-menu" id="side-menu"></ul></div>
+    </aside>
+
+    <main id="view-market">
+        <table class="lot-table">
+            <thead>
+                <tr><th>Описание</th><th>Продавец</th><th>Цена (+5%)</th><th style="width: 80px;"></th></tr>
+            </thead>
+            <tbody id="lot-tbody"></tbody>
+        </table>
+    </main>
+
+    <main id="view-sell" style="display:none; padding: 20px;">
+        <h3>Выставить товар</h3>
+        <p style="font-size:12px; color:gray;">Минимальная цена — 4 ₽. Комиссия 5% добавится автоматически.</p>
+        <select id="sell-cat" class="fp-input"></select>
+        <input type="text" id="sell-title" class="fp-input" placeholder="Краткое описание товара">
+        <input type="number" id="sell-price" class="fp-input" placeholder="Ваша цена (мин. 4 ₽)">
+        <button class="btn-gold" onclick="publish()">Опубликовать</button>
+    </main>
+</div>
+
+<div id="pay-modal" class="modal">
+    <div class="modal-box">
+        <div class="auth-body" id="pay-content"></div>
+    </div>
+</div>
+
+<div id="auth-modal" class="modal">
+    <div class="modal-box">
+        <div class="auth-tabs">
+            <div id="tab-login" class="auth-tab active" onclick="switchAuthTab('login')">Вход</div>
+            <div id="tab-reg" class="auth-tab" onclick="switchAuthTab('reg')">Регистрация</div>
+        </div>
+        <div class="auth-body">
+            <div id="form-login">
+                <input type="text" id="l-name" class="fp-input" placeholder="Логин">
+                <input type="password" id="l-pass" class="fp-input" placeholder="Пароль">
+                <button class="btn-gold" onclick="handleAuth('login')">ВОЙТИ</button>
+            </div>
+            <div id="form-reg" style="display:none;">
+                <input type="text" id="r-name" class="fp-input" placeholder="Логин">
+                <input type="email" id="r-email" class="fp-input" placeholder="Ваш Gmail">
+                <input type="password" id="r-pass" class="fp-input" placeholder="Пароль">
+                <button class="btn-gold" onclick="handleAuth('reg')">ЗАРЕГИСТРИРОВАТЬСЯ</button>
+            </div>
+            <center><button onclick="closeModal('auth-modal')" style="background:none; border:none; margin-top:15px; color:#aaa; cursor:pointer; font-size:12px;">Закрыть</button></center>
+        </div>
+    </div>
+</div>
+
+<div id="gmail-notif">
+    <img src="https://upload.wikimedia.org/wikipedia/commons/7/7e/Gmail_icon_%282020%29.svg" width="40">
+    <div><b style="font-size:13px;">Google Security</b><br><span id="notif-mail-text" style="font-size:11px;">Безопасный вход выполнен!</span></div>
+</div>
+
+<script>
+    const categories = ["Робуксы", "Подарочные карты", "Донат робуксов (паки)", "Premium", "Аккаунты", "Скины", "Limiteds", "Prime Gaming", "Studio", "Twitch Drops", "Adopt Me", "Blox Fruits", "MM2", "Pet Simulator 99", "YBA", "Fisch", "Прочие игры"];
+
+    let products = JSON.parse(localStorage.getItem('mh_v4_db')) || [];
+    let currentUser = localStorage.getItem('mh_v4_user') || null;
+    let activeCat = "Все товары";
+
+    function init() {
+        renderMenu(); renderLots(); updateUI();
+        const sel = document.getElementById('sell-cat');
+        categories.forEach(c => sel.add(new Option(c, c)));
+    }
+
+    function renderMenu() {
+        const menu = document.getElementById('side-menu');
+        menu.innerHTML = `<li class="${activeCat === 'Все товары' ? 'active' : ''}" onclick="filter('Все товары')"><span>Все товары</span> <span style="color:#999">${products.length}</span></li>`;
+        categories.forEach(c => {
+            const count = products.filter(p => p.cat === c).length;
+            menu.innerHTML += `<li class="${activeCat === c ? 'active' : ''}" onclick="filter('${c}')"><span>${c}</span> <span style="color:#999">${count}</span></li>`;
+        });
+    }
+
+    function filter(c) { activeCat = c; renderMenu(); renderLots(); switchView('m'); }
+
+    function renderLots() {
+        const tbody = document.getElementById('lot-tbody'); tbody.innerHTML = '';
+        const list = activeCat === "Все товары" ? products : products.filter(p => p.cat === activeCat);
+        list.forEach((p) => {
+            const idx = products.indexOf(p);
+            const finalPrice = Math.ceil(p.price * 1.05);
+            let del = (currentUser && p.user === currentUser) ? `<button class="btn-delete" onclick="deleteLot(${idx})">🗑️</button>` : '';
+            
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td><span style="color:#999; font-size:11px;">[${p.cat}]</span> ${p.title}</td>
+                <td>
+                    <div class="seller-link" onclick="window.open('https://t.me/${p.user}', '_blank')">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/8/82/Telegram_logo.svg" width="14">
+                        ${p.user}
+                    </div>
+                </td>
+                <td style="font-weight:bold;">${finalPrice} ₽</td>
+                <td>
+                    <button onclick="openPay(${idx})" style="background:#28a745; color:white; border:none; padding:4px 8px; border-radius:4px; cursor:pointer; font-size:12px;">Купить</button>
+                    ${del}
+                </td>`;
+            tbody.appendChild(tr);
+        });
+    }
+
+    function openPay(i) {
+        if(!currentUser) return openAuthModal();
+        const p = products[i];
+        const finalPrice = Math.ceil(p.price * 1.05);
+        const cont = document.getElementById('pay-content');
+        
+        cont.innerHTML = `
+            <h3 style="margin:0 0 10px 0">Сделка с ${p.user}</h3>
+            <p style="font-size:13px;">Товар: <b>${p.title}</b><br>К оплате: <b style="color:var(--fp-blue)">${finalPrice} ₽</b></p>
+            
+            <a href="https://t.me/${p.user}" target="_blank" class="btn-tg">
+                <img src="https://white.logodownload.org/wp-content/uploads/2020/11/telegram-logo-white-1.png" width="16">
+                Написать продавцу в Telegram
+            </a>
+
+            <div class="chat-box" id="c-box">
+                <div class="msg him">Привет! После оплаты я отправлю тебе товар.</div>
+            </div>
+            <input type="text" id="c-input" class="fp-input" placeholder="Сообщение продавцу...">
+            <button class="btn-gold" onclick="alert('Оплата заморожена! Теперь вы можете общаться.')">ОПЛАТИТЬ</button>
+            <button onclick="sendMsg()" style="width:100%; margin-top:5px; padding:10px; cursor:pointer; background:#eee; border:none; border-radius:4px;">Отправить текст</button>
+            <center><button onclick="closeModal('pay-modal')" style="background:none; border:none; margin-top:10px; color:#aaa; cursor:pointer;">Закрыть</button></center>
+        `;
+        document.getElementById('pay-modal').style.display = 'flex';
+    }
+
+    function deleteLot(idx) {
+        if(confirm("Удалить товар?")) {
+            products.splice(idx, 1);
+            localStorage.setItem('mh_v4_db', JSON.stringify(products));
+            renderLots();
+            renderMenu();
+        }
+    }
+
+    function sendMsg() {
+        const val = document.getElementById('c-input').value;
+        if(!val) return;
+        document.getElementById('c-box').innerHTML += `<div class="msg me">${val}</div>`;
+        document.getElementById('c-input').value = '';
+        const cb = document.getElementById('c-box');
+        cb.scrollTop = cb.scrollHeight;
+    }
+
+    function publish() {
+        if(!currentUser) return openAuthModal();
+        const t = document.getElementById('sell-title').value.trim();
+        const p = Number(document.getElementById('sell-price').value);
+        
+        if(p < 4) return alert("Минимальная цена — 4 рубля!");
+        if(!t) return alert("Заполните описание!");
+
+        products.unshift({ cat: document.getElementById('sell-cat').value, title: t, price: p, user: currentUser });
+        localStorage.setItem('mh_v4_db', JSON.stringify(products));
+        filter(document.getElementById('sell-cat').value);
+        document.getElementById('sell-title').value = '';
+        document.getElementById('sell-price').value = '';
+    }
+
+    function handleAuth(type) {
+        const name = type === 'login' ? document.getElementById('l-name').value : document.getElementById('r-name').value;
+        if(name.length < 3) return alert("Логин слишком короткий!");
+        currentUser = name;
+        localStorage.setItem('mh_v4_user', name);
+        
+        // Показ уведомления Gmail
+        const notif = document.getElementById('gmail-notif');
+        document.getElementById('notif-mail-text').innerText = `Вход в аккаунт ${name} выполнен!`;
+        notif.classList.add('active');
+        setTimeout(() => notif.classList.remove('active'), 4000);
+
+        closeModal('auth-modal');
+        updateUI(); renderLots();
+    }
+
+    function updateUI() {
+        document.getElementById('user-info').innerText = currentUser || '';
+        document.getElementById('btn-auth').style.display = currentUser ? 'none' : 'block';
+        document.getElementById('btn-logout').style.display = currentUser ? 'block' : 'none';
+    }
+
+    function logout() { localStorage.removeItem('mh_v4_user'); location.reload(); }
+    function switchAuthTab(type) {
+        document.getElementById('tab-login').classList.toggle('active', type === 'login');
+        document.getElementById('tab-reg').classList.toggle('active', type === 'reg');
+        document.getElementById('form-login').style.display = type === 'login' ? 'block' : 'none';
+        document.getElementById('form-reg').style.display = type === 'reg' ? 'block' : 'none';
+    }
+    function openAuthModal() { document.getElementById('auth-modal').style.display = 'flex'; }
+    function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+    function switchView(v) { document.getElementById('view-market').style.display = v==='m'?'block':'none'; document.getElementById('view-sell').style.display = v==='s'?'block':'none'; }
+
+    init();
+</script>
+</body>
+</html>
